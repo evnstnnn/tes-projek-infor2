@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pemantauan Konsumsi Energi</title>
+    <style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: #f2f2f2;
+    }
+    h2 {
+        color: #333;
+        text-align: center;
+    }
+    .container {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        max-width: 500px;
+        width: 100%;
+        margin: 0 auto;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    input, button {
+        padding: 12px;
+        width: 100%;
+        margin-top: 12px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+        box-sizing: border-box;
+    }
+    button {
+        background: #3a7afe;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+        border: none;
+    }
+    button:hover {
+        background: #2c5edb;
+    }
+    .result, .warning {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 8px;
+    }
+    .result {
+        background: #e8f0ff;
+        border-left: 4px solid #3a7afe;
+    }
+    .warning {
+        background: #ffecec;
+        border-left: 4px solid red;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 480px) {
+        body {
+            padding: 10px;
+        }
+        .container {
+            padding: 15px;
+            border-radius: 10px;
+        }
+        input, button {
+            padding: 10px;
+            font-size: 15px;
+        }
+    }
+</style>
+
+</head>
+<body>
+
+<div class="container">
+    <h2>Sistem Pemantauan Konsumsi Energi</h2>
+
+    <label>Jumlah perangkat:</label>
+    <input type="number" id="jumlahPerangkat" min="1">
+
+    <button onclick="buatForm()">Buat Form Input</button>
+
+    <div id="formContainer"></div>
+    <div id="hasil"></div>
+</div>
+
+<script>
+function buatForm() {
+    let jumlah = document.getElementById("jumlahPerangkat").value;
+    let container = document.getElementById("formContainer");
+    container.innerHTML = "";
+
+    if (jumlah <= 0) return;
+
+    for (let i = 0; i < jumlah; i++) {
+        container.innerHTML += `
+            <h3>Perangkat ke-${i+1}</h3>
+            <input type="text" id="nama${i}" placeholder="Nama perangkat">
+            <input type="number" id="daya${i}" placeholder="Daya (Watt)">
+            <input type="number" id="jam${i}" placeholder="Durasi penggunaan (jam/hari)">
+        `;
+    }
+
+    container.innerHTML += `<button onclick="hitungEnergi()">Hitung Energi</button>`;
+}
+
+function hitungEnergi() {
+    let jumlah = document.getElementById("jumlahPerangkat").value;
+    let totalEnergi = 0;
+
+    for (let i = 0; i < jumlah; i++) {
+        let daya = parseFloat(document.getElementById(`daya${i}`).value);
+        let jam = parseFloat(document.getElementById(`jam${i}`).value);
+
+        let energi = (daya * jam) / 1000; // kWh
+        totalEnergi += energi;
+    }
+
+    let hasil = document.getElementById("hasil");
+    let msg = `<div class='result'>Total konsumsi energi per hari: <b>${totalEnergi.toFixed(2)} kWh</b><br>`;
+
+    if (totalEnergi > 10) {
+        msg += `<div class='warning'><b>Peringatan:</b> Konsumsi energi tinggi! Cobalah menghemat penggunaan.</div>`;
+    } else {
+        msg += `<div class='result'>Konsumsi energi tergolong efisien.</div>`;
+    }
+
+    msg += `</div>`;
+    hasil.innerHTML = msg;
+}
+</script>
+
+</body>
+</html>
